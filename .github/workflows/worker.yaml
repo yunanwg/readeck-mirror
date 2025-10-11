@@ -1,0 +1,33 @@
+name: Mirror Codeberg Registry to GHCR
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 2 * * *"
+permissions:
+  contents: read
+  packages: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y skopeo jq
+      - name: List tags
+        env:
+          SRC_REPO: docker://codeberg.org/readeck/readeck
+        run: |
+          set -e
+          skopeo list-tags "$SRC_REPO" | jq -r '.Tags[]' | sort -V > tags.final
+      - name: Mirror all tags to GHCR
+        env:
+          SRC_REPO: docker://codeberg.org/readeck/readeck
+          DEST_REPO: docker://ghcr.io/${{ github.repository_owner }}/readeck
+          DEST_CREDS: ${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          while read -r TAG; do
+            [ -z "$TAG" ] && continue
+            skopeo copy --all "$SRC_REPO:$TAG" "$DEST_REPO:$TAG" --dest-creds "$DEST_CREDS"
+          done < tags.final
