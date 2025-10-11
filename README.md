@@ -2,6 +2,10 @@
 
 This repository automatically mirrors the public [Readeck](https://codeberg.org/readeck/readeck) container image from Codeberg Registry to GitHub Container Registry (GHCR).
 
+Readeck is a simple web application that lets you save the precious readable content of web pages you like and want to keep forever.
+
+See it as a bookmark manager and a read later tool.
+
 Source image: [Codeberg Registry](https://codeberg.org/readeck/readeck)
 
 ## Nota Bene
@@ -12,4 +16,4 @@ Source image: [Codeberg Registry](https://codeberg.org/readeck/readeck)
 ## License
 - Upstream project: [Readeck](https://codeberg.org/readeck/readeck)
 - Upstream license: **AGPL-3.0**
-- This repository: MIT License (workflow and documentation only)
+- Repository license: **AGPL-3.0**
