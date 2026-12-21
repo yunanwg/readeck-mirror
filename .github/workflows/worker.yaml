@@ -6,6 +6,7 @@ on:
 permissions:
   contents: read
   packages: write
+  actions: write
 jobs:
   mirror:
     runs-on: ubuntu-latest
@@ -31,3 +32,9 @@ jobs:
             [ -z "$TAG" ] && continue
             skopeo copy --all "$SRC_REPO:$TAG" "$DEST_REPO:$TAG" --dest-creds "$DEST_CREDS"
           done < tags.final
+      # Re-enabling resets GitHub's 60-day inactivity timer for scheduled workflows in repos without commits.
+      - name: Keep schedule alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/worker.yaml/enable"
